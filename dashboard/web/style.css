@@ -1,0 +1,226 @@
+/* Designed for the Raspberry Pi 7" Touch Display (800x480, landscape).
+   1rem = 10px at 800x480 and scales with the window, so the layout also
+   works in a desktop browser for testing. */
+
+:root {
+  --bg: #0d1117;
+  --card: #161b22;
+  --card-2: #1c2330;
+  --line: #262e3b;
+  --text: #e8edf4;
+  --muted: #8b96a8;
+  --accent: #4f8cff;
+  --warm: #ffb547;
+  --cool: #6cb6ff;
+  --rain: #5aa9ff;
+  --today: #4f8cff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: min(calc(100vw / 80), calc(100vh / 48));
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Roboto", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+  overflow: hidden;
+  cursor: none;            /* touch screen, hide the pointer */
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  width: 80rem;
+  height: 48rem;
+  margin: 0 auto;
+  padding: 1.2rem;
+  display: grid;
+  grid-template-columns: 43rem minmax(0, 1fr);
+  gap: 1.2rem;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 1.2rem;
+}
+
+/* ---------- left column ---------- */
+
+.left {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 1rem;
+  min-height: 0;
+  min-width: 0;
+}
+
+.clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 0.4rem;
+}
+.time {
+  font-size: 6.2rem;
+  font-weight: 300;
+  letter-spacing: -0.15rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ampm { font-size: 2rem; margin-left: 0.6rem; color: var(--muted); letter-spacing: 0; }
+.date { font-size: 2rem; color: var(--muted); text-align: right; line-height: 1.2; }
+.date b { color: var(--text); font-weight: 600; display: block; }
+
+.now {
+  display: grid;
+  grid-template-columns: 8rem auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1rem 1.4rem;
+}
+.now-icon svg { width: 8rem; height: 8rem; display: block; }
+.now-temp { font-size: 5.4rem; font-weight: 300; line-height: 1; }
+.now-temp .deg { color: var(--muted); }
+.now-desc { font-size: 1.5rem; color: var(--muted); margin-top: 0.3rem; white-space: nowrap; }
+.now-stats { list-style: none; justify-self: end; font-size: 1.4rem; line-height: 1.55; }
+.now-stats li { white-space: nowrap; display: flex; justify-content: space-between; gap: 0.8rem; }
+.now-stats .k { color: var(--muted); }
+
+.hourly {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  padding: 0.8rem 0.6rem;
+}
+.hour { text-align: center; font-size: 1.4rem; }
+.hour .h { color: var(--muted); font-size: 1.25rem; }
+.hour svg { width: 3.2rem; height: 3.2rem; display: block; margin: 0.1rem auto; }
+.hour .p { color: var(--rain); font-size: 1.15rem; min-height: 1.4rem; }
+
+.daily {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.8rem;
+  min-height: 0;
+}
+.day {
+  background: var(--card);
+  border-radius: 1.2rem;
+  padding: 0.8rem 0.4rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+.day.today { background: var(--card-2); box-shadow: inset 0 0 0 0.15rem var(--line); }
+.day .dn { font-size: 1.5rem; font-weight: 600; }
+.day svg { width: 4.4rem; height: 4.4rem; display: block; }
+.day .hi { font-size: 1.8rem; }
+.day .lo { font-size: 1.4rem; color: var(--muted); }
+.day .p { font-size: 1.2rem; color: var(--rain); min-height: 1.5rem; }
+
+/* ---------- right column ---------- */
+
+.right {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  padding: 1.2rem 1.4rem;
+}
+
+.month-title {
+  font-size: 1.7rem;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+  display: flex;
+  justify-content: space-between;
+}
+.month-title span { color: var(--muted); font-weight: 400; }
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 0.15rem;
+  text-align: center;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.month-grid .wd { color: var(--muted); font-size: 1.1rem; padding-bottom: 0.3rem; }
+.month-grid .d {
+  position: relative;
+  height: 2.5rem;
+  line-height: 2.5rem;
+  border-radius: 50%;
+  width: 2.5rem;
+  margin: 0 auto;
+}
+.month-grid .d.other { color: #4a5465; }
+.month-grid .d.weekend { color: #b8c2d3; }
+.month-grid .d.today { background: var(--today); color: #fff; font-weight: 700; }
+.month-grid .d.has::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.1rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: -0.2rem;
+  border-radius: 50%;
+  background: var(--warm);
+}
+.month-grid .d.today.has::after { background: #fff; }
+
+.agenda {
+  margin-top: 1rem;
+  border-top: 0.1rem solid var(--line);
+  padding-top: 0.6rem;
+  overflow: hidden;
+  min-height: 0;
+  mask-image: linear-gradient(to bottom, #000 85%, transparent);
+}
+.agenda .day-h {
+  font-size: 1.25rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08rem;
+  margin: 0.6rem 0 0.3rem;
+}
+.agenda .day-h:first-child { margin-top: 0; }
+.ev {
+  display: grid;
+  grid-template-columns: 0.4rem 6.4rem 1fr;
+  gap: 0.8rem;
+  align-items: center;
+  font-size: 1.45rem;
+  padding: 0.25rem 0;
+}
+.ev .bar { width: 0.4rem; height: 2rem; border-radius: 0.2rem; }
+.ev .t { color: var(--muted); font-size: 1.3rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ev .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev.past { opacity: 0.45; }
+.ev.now .t { color: var(--accent); font-weight: 600; }
+.agenda .empty { color: var(--muted); font-size: 1.4rem; padding-top: 0.4rem; }
+
+.status { font-size: 1rem; color: #4a5465; text-align: right; padding-top: 0.4rem; }
+
+/* ---------- night mode ---------- */
+#night-veil {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s;
+}
+body.night #night-veil { opacity: 0.65; }
+body.night.awake #night-veil { opacity: 0; }
+
+/* Portrait fallback: stack the columns. */
+@media (orientation: portrait) {
+  html { font-size: min(calc(100vw / 48), calc(100vh / 80)); }
+  #app { width: 48rem; height: 80rem; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+}

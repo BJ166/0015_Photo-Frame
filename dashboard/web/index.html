@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desk Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <section class="left">
+      <header class="clock">
+        <div class="time"><span id="time">--:--</span><span id="ampm" class="ampm"></span></div>
+        <div id="date" class="date"></div>
+      </header>
+
+      <div class="now card">
+        <div id="now-icon" class="now-icon"></div>
+        <div class="now-main">
+          <div class="now-temp"><span id="now-temp">--</span><span class="deg">°</span></div>
+          <div id="now-desc" class="now-desc">Loading weather…</div>
+        </div>
+        <ul class="now-stats">
+          <li><span class="k">Feels</span> <span id="now-feels">--</span></li>
+          <li><span class="k">Wind</span> <span id="now-wind">--</span></li>
+          <li><span class="k">Humidity</span> <span id="now-hum">--</span></li>
+          <li><span class="k">Rain</span> <span id="now-rain">--</span></li>
+        </ul>
+      </div>
+
+      <div id="hourly" class="hourly card"></div>
+      <div id="daily" class="daily"></div>
+    </section>
+
+    <section class="right card">
+      <div class="month">
+        <div class="month-title" id="month-title"></div>
+        <div class="month-grid" id="month-grid"></div>
+      </div>
+      <div class="agenda" id="agenda"></div>
+      <div class="status" id="status"></div>
+    </section>
+  </main>
+  <div id="night-veil"></div>
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "location": {
+    "name": "Auckland",
+    "latitude": -36.8485,
+    "longitude": 174.7633
+  },
+  "timezone": "Pacific/Auckland",
+  "units": {
+    "temperature": "celsius",
+    "wind": "kmh"
+  },
+  "clock_24h": false,
+  "weather_refresh_minutes": 15,
+  "calendar_refresh_minutes": 10,
+  "days_ahead": 14,
+  "night": {
+    "start": "22:00",
+    "end": "06:30"
+  },
+  "calendars": [
+    {
+      "name": "Personal",
+      "color": "#4f8cff",
+      "ics_url": "paste the secret iCal address from Google Calendar here"
+    }
+  ],
+  "port": 8080
+}
