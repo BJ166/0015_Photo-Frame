@@ -45,3 +45,16 @@ pip install icalendar recurring_ical_events
 ```
 
 (The Pi install script in a later step does this for you.)
+
+## Install on the Raspberry Pi
+
+On the Pi (Raspberry Pi OS with desktop), open a terminal and run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/BJ166/0015_Photo-Frame/claude/project-thread-120h5t/dashboard/install.sh | bash
+sudo reboot
+```
+
+After the reboot the Pi opens the dashboard full screen. Run the same command
+again later to update. To get back to the desktop, plug in a keyboard and
+press Alt+F4.
