@@ -22,6 +22,7 @@ import os
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -44,7 +45,23 @@ def load_config() -> dict:
     cfg.setdefault("days_ahead", 14)
     cfg.setdefault("calendar_refresh_minutes", 10)
     cfg.setdefault("port", 8080)
+    photos = cfg.setdefault("photos", {})
+    photos.setdefault("folder", str(Path.home() / "desk-dashboard" / "photos"))
+    photos.setdefault("every_minutes", 5)
+    photos.setdefault("count", 5)
+    photos.setdefault("seconds_each", 10)
     return cfg
+
+
+PHOTO_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+
+def list_photos(folder: str) -> list[str]:
+    p = Path(folder).expanduser()
+    if not p.is_dir():
+        return []
+    return sorted(f.name for f in p.iterdir()
+                  if f.is_file() and f.suffix.lower() in PHOTO_EXT and not f.name.startswith("."))
 
 
 # --------------------------------------------------------------------------
@@ -184,7 +201,9 @@ def make_handler(cfg: dict, cache: CalendarCache):
         "weather_refresh_minutes": cfg.get("weather_refresh_minutes", 15),
         "calendar_refresh_minutes": cfg["calendar_refresh_minutes"],
         "night": cfg.get("night", {}),
+        "photos": {k: v for k, v in cfg["photos"].items() if k != "folder"},
     }
+    photo_dir = Path(cfg["photos"]["folder"]).expanduser()
 
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *a, **kw):
@@ -208,7 +227,24 @@ def make_handler(cfg: dict, cache: CalendarCache):
                 return self._json(public_cfg)
             if path == "/api/events":
                 return self._json(cache.get())
+            if path == "/api/photos":
+                return self._json({"photos": list_photos(str(photo_dir))})
+            if path.startswith("/photos/"):
+                return self._send_photo(urllib.parse.unquote(path[len("/photos/"):]))
             return super().do_GET()
+
+        def _send_photo(self, name: str):
+            f = photo_dir / name
+            if "/" in name or "\\" in name or name.startswith(".") or not f.is_file() \
+                    or f.suffix.lower() not in PHOTO_EXT:
+                self.send_error(404)
+                return
+            data = f.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", self.guess_type(str(f)))
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
 
         def end_headers(self):
             if not self.path.startswith("/api/"):

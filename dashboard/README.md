@@ -58,3 +58,10 @@ sudo reboot
 After the reboot the Pi opens the dashboard full screen. Run the same command
 again later to update. To get back to the desktop, plug in a keyboard and
 press Alt+F4.
+
+## Photo slideshow
+
+Every 5 minutes the screen shows 5 random photos for 10 seconds each, then
+returns to the dashboard (tap to return early). Photos are read from
+`~/desk-dashboard/photos` on the Pi; change the timings under `photos` in
+`config.json`. Add `?slideshow` to the address to test it straight away.

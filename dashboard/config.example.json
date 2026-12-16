@@ -24,5 +24,11 @@
       "ics_url": "paste the secret iCal address from Google Calendar here"
     }
   ],
+  "photos": {
+    "folder": "~/desk-dashboard/photos",
+    "every_minutes": 5,
+    "count": 5,
+    "seconds_each": 10
+  },
   "port": 8080
 }

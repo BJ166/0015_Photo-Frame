@@ -231,6 +231,59 @@
     $("status").textContent = bits.join(" · ");
   }
 
+  // ---------- photo slideshow ----------
+  // Every `every_minutes`, show `count` random photos for `seconds_each`
+  // seconds each, then return to the dashboard. Tap to return early.
+  // Add ?slideshow to the URL to start one straight away (for testing).
+
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let slideTimer = null, slideRunning = false;
+
+  async function runSlideshow() {
+    if (slideRunning || document.body.classList.contains("night")) return;
+    const p = cfg.photos || {};
+    let list = [];
+    try {
+      const r = await fetch("api/photos", { cache: "no-store" });
+      list = (await r.json()).photos || [];
+    } catch (_) { return; }
+    if (!list.length) return;
+
+    const picks = shuffle(list.slice()).slice(0, p.count || 5);
+    const show = $("slideshow"), imgs = [$("slide-a"), $("slide-b")];
+    slideRunning = true;
+    let i = 0;
+
+    const load = (img, name) => new Promise(res => {
+      img.onload = img.onerror = res;
+      img.src = "photos/" + encodeURIComponent(name);
+    });
+
+    const step = async () => {
+      if (!slideRunning) return;
+      if (i >= picks.length) return stopSlideshow();
+      const img = imgs[i % 2], other = imgs[(i + 1) % 2];
+      await load(img, picks[i]);
+      if (!slideRunning) return;
+      img.classList.add("show");
+      other.classList.remove("show");
+      show.classList.add("on");
+      i++;
+      slideTimer = setTimeout(step, (p.seconds_each || 10) * 1000);
+    };
+    step();
+  }
+
+  function stopSlideshow() {
+    slideRunning = false;
+    clearTimeout(slideTimer);
+    $("slideshow").classList.remove("on");
+    setTimeout(() => {
+      for (const img of [$("slide-a"), $("slide-b")]) { img.classList.remove("show"); img.removeAttribute("src"); }
+    }, 1200);
+  }
+  $("slideshow").addEventListener("pointerdown", e => { e.stopPropagation(); stopSlideshow(); });
+
   // ---------- start ----------
 
   async function start() {
@@ -245,6 +298,9 @@
     setInterval(loadWeather, cfg.weather_refresh_minutes * 60000);
     loadEvents();
     setInterval(loadEvents, cfg.calendar_refresh_minutes * 60000);
+    const every = (cfg.photos && cfg.photos.every_minutes) || 5;
+    setInterval(runSlideshow, every * 60000);
+    if (params.has("slideshow")) setTimeout(runSlideshow, 1500);
   }
 
   start();
