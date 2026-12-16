@@ -212,12 +212,26 @@
       ? todays.map(x => evHtml(x, now, false)).join("")
       : `<div class="empty">Nothing on today</div>`;
 
-    const tmr = eventsOn(tomorrow);
-    if (tmr.length) {
-      html += `<div class="day-h">Tomorrow</div>` + tmr.slice(0, 4).map(x => evHtml(x, now, true)).join("");
+    // Following days (swipe up to see them).
+    for (let d = 1; d <= 7; d++) {
+      const k = addDays(today, d);
+      const list = eventsOn(k);
+      if (!list.length) continue;
+      const label = d === 1 ? "Tomorrow" :
+        new Date(k + "T12:00:00").toLocaleDateString("en-NZ", { weekday: "long", day: "numeric", month: "short" });
+      html += `<div class="day-h">${label}</div>` + list.map(x => evHtml(x, now, true)).join("");
     }
-    $("agenda").innerHTML = html;
+    const box = $("agenda"), top = box.scrollTop;
+    box.innerHTML = html;
+    box.scrollTop = top;
   }
+
+  // After a minute without touching the list, scroll it back to today.
+  let agendaIdle = null;
+  $("agenda").addEventListener("scroll", () => {
+    clearTimeout(agendaIdle);
+    agendaIdle = setTimeout(() => $("agenda").scrollTo({ top: 0, behavior: "smooth" }), 60000);
+  }, { passive: true });
 
   const escapeHtml = s => String(s).replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

@@ -146,10 +146,15 @@ html, body {
 
 .agenda {
   padding-top: 0.8rem;
-  overflow: hidden;
+  padding-bottom: 3rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
   min-height: 0;
   mask-image: linear-gradient(to bottom, #000 88%, transparent);
 }
+.agenda::-webkit-scrollbar { display: none; }
 .agenda .day-h {
   font-size: 1.2rem;
   color: var(--muted);
