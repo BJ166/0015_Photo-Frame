@@ -181,6 +181,38 @@ html, body {
 .ev.small { padding: 0.35rem 0; border: 0; }
 .ev.small .n { font-size: 1.4rem; -webkit-line-clamp: 1; }
 .ev.small .t { font-size: 1.2rem; }
+/* timeline */
+.allday { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; }
+.chip {
+  font-size: 1.3rem; padding: 0.3rem 0.8rem; border-radius: 1rem;
+  background: color-mix(in srgb, var(--c) 25%, transparent);
+  border-left: 0.4rem solid var(--c);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.timeline { position: relative; margin-left: 4.6rem; margin-top: 1rem; margin-bottom: 2.4rem; }
+.timeline .hr { position: absolute; left: -4.6rem; right: 0; border-top: 0.1rem solid var(--line); }
+.timeline .hr span {
+  position: absolute; left: 0; top: -0.8rem; width: 4rem; font-size: 1.1rem;
+  color: var(--muted); background: var(--card); font-variant-numeric: tabular-nums;
+}
+.blk {
+  position: absolute; overflow: hidden;
+  background: color-mix(in srgb, var(--c) 22%, var(--card));
+  border-left: 0.4rem solid var(--c);
+  border-radius: 0.6rem; padding: 0.3rem 0.6rem;
+}
+.blk .n { font-size: 1.5rem; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blk .t { font-size: 1.15rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blk.short { display: flex; gap: 0.6rem; align-items: center; padding-top: 0.1rem; padding-bottom: 0.1rem; }
+.blk.short .n { font-size: 1.3rem; flex: 0 1 auto; }
+.blk.past { opacity: 0.45; }
+.blk.now { box-shadow: 0 0 0 0.15rem var(--c); }
+.nowline { position: absolute; left: -0.6rem; right: 0; height: 0.2rem; background: #ff5a5f; z-index: 2; }
+.nowline::before {
+  content: ""; position: absolute; left: -0.4rem; top: -0.4rem;
+  width: 1rem; height: 1rem; border-radius: 50%; background: #ff5a5f;
+}
+
 .agenda .empty { color: var(--muted); font-size: 1.8rem; padding: 1.4rem 0 0.6rem; }
 
 .status { font-size: 1rem; color: #4a5465; text-align: right; padding-top: 0.4rem; }

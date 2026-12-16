@@ -208,9 +208,7 @@
 
     $("today-title").innerHTML = `Today <span>${todays.length ? left + " to go" : ""}</span>`;
 
-    let html = todays.length
-      ? todays.map(x => evHtml(x, now, false)).join("")
-      : `<div class="empty">Nothing on today</div>`;
+    let html = timelineHtml(todays, now);
 
     // Following days (swipe up to see them).
     for (let d = 1; d <= 7; d++) {
@@ -223,14 +221,93 @@
     }
     const box = $("agenda"), top = box.scrollTop;
     box.innerHTML = html;
-    box.scrollTop = top;
+    if (!renderAgenda.done) { renderAgenda.done = true; scrollToNow(false); }
+    else box.scrollTop = top;
   }
 
-  // After a minute without touching the list, scroll it back to today.
+  // ---------- today's timeline ----------
+
+  const HOUR_REM = 5.2;                       // height of one hour
+  const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const hourLabel = h => cfg.clock_24h ? String(h).padStart(2, "0") + ":00"
+    : `${h % 12 || 12}${h < 12 || h === 24 ? "am" : "pm"}`;
+  let tlStartHour = 6;
+
+  /** Hours (0-24, fractional) since local midnight, in the configured zone. */
+  function hoursOf(d) {
+    const p = new Intl.DateTimeFormat("en-GB", { timeZone: cfg.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .format(d).split(":").map(Number);
+    return p[0] + p[1] / 60;
+  }
+
+  function timelineHtml(todays, now) {
+    const today = dayKey(now);
+    const allDay = todays.filter(x => x.ev.all_day);
+    const timed = todays.filter(x => !x.ev.all_day).map(x => {
+      const s = dayKey(x.start) < today ? 0 : hoursOf(x.start);
+      const e = dayKey(x.end) > today ? 24 : Math.max(hoursOf(x.end), s + 0.25);
+      return { ...x, s, e };
+    });
+
+    // Hour range: 6am-11pm, stretched to fit any earlier or later events.
+    let h0 = 6, h1 = 23;
+    for (const t of timed) { h0 = Math.min(h0, Math.floor(t.s)); h1 = Math.max(h1, Math.ceil(t.e)); }
+    tlStartHour = h0;
+
+    // Side-by-side columns for overlapping events.
+    timed.sort((a, b) => a.s - b.s || b.e - a.e);
+    let group = [], groupEnd = -1;
+    const flush = () => { const n = Math.max(...group.map(g => g.col)) + 1; group.forEach(g => g.cols = n); group = []; };
+    for (const t of timed) {
+      if (t.s >= groupEnd && group.length) flush();
+      const used = new Set(group.filter(g => g.e > t.s).map(g => g.col));
+      let c = 0; while (used.has(c)) c++;
+      t.col = c; group.push(t); groupEnd = Math.max(groupEnd, t.e);
+    }
+    if (group.length) flush();
+
+    let html = "";
+    if (allDay.length) {
+      html += `<div class="allday">` + allDay.map(({ ev }) =>
+        `<span class="chip" style="--c:${ev.color || "#4f8cff"}">${escapeHtml(ev.title)}</span>`).join("") + `</div>`;
+    }
+
+    html += `<div class="timeline" style="height:${(h1 - h0) * HOUR_REM}rem">`;
+    for (let h = h0; h <= h1; h++) {
+      html += `<div class="hr" style="top:${(h - h0) * HOUR_REM}rem"><span>${h < 24 ? hourLabel(h) : ""}</span></div>`;
+    }
+    const nh = hoursOf(now);
+    for (const t of timed) {
+      const top = (t.s - h0) * HOUR_REM, ht = Math.max((t.e - t.s) * HOUR_REM - 0.2, 2.2);
+      const w = 100 / t.cols;
+      const cls = ["blk"];
+      if (t.end <= now) cls.push("past");
+      if (t.start <= now && t.end > now) cls.push("now");
+      if (ht < 3.6) cls.push("short");
+      const time = `${timeShort(t.start)} – ${timeShort(t.end)}`;
+      html += `<div class="${cls.join(" ")}" style="top:${top}rem;height:${ht}rem;left:calc(${t.col * w}% );width:calc(${w}% - 0.3rem);--c:${t.ev.color || "#4f8cff"}">` +
+        `<div class="n">${escapeHtml(t.ev.title)}</div><div class="t">${time}${t.ev.location ? " · " + escapeHtml(t.ev.location) : ""}</div></div>`;
+    }
+    if (nh >= h0 && nh <= h1) html += `<div class="nowline" style="top:${(nh - h0) * HOUR_REM}rem"></div>`;
+    html += `</div>`;
+    if (!todays.length) html = `<div class="empty">Nothing on today</div>` + html;
+    return html;
+  }
+
+  /** Scroll so the current time sits near the top of the list. */
+  function scrollToNow(smooth) {
+    const box = $("agenda"), tl = box.querySelector(".timeline");
+    if (!tl) return;
+    const nh = Math.max(hoursOf(new Date()) - 1, tlStartHour);
+    const y = tl.offsetTop - box.offsetTop + (nh - tlStartHour) * HOUR_REM * remPx() - 8;
+    box.scrollTo({ top: Math.max(0, y), behavior: smooth ? "smooth" : "auto" });
+  }
+
+  // After a minute without touching the list, scroll it back to now.
   let agendaIdle = null;
   $("agenda").addEventListener("scroll", () => {
     clearTimeout(agendaIdle);
-    agendaIdle = setTimeout(() => $("agenda").scrollTo({ top: 0, behavior: "smooth" }), 60000);
+    agendaIdle = setTimeout(() => scrollToNow(true), 60000);
   }, { passive: true });
 
   // Drag-to-scroll. The Pi's touch screen sends touches as mouse events
