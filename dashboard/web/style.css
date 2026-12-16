@@ -256,3 +256,4 @@ body.night.awake #night-veil { opacity: 0; }
   html { font-size: min(calc(100vw / 48), calc(100vh / 80)); }
   #app { width: 48rem; height: 80rem; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
 }
+.blk:not(.short) .n { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
