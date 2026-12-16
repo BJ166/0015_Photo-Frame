@@ -221,7 +221,8 @@
     }
     const box = $("agenda"), top = box.scrollTop;
     box.innerHTML = html;
-    if (!renderAgenda.done) { renderAgenda.done = true; scrollToNow(false); }
+    // Jump to the current time once real events have arrived.
+    if (!renderAgenda.done && eventsInfo) { renderAgenda.done = true; scrollToNow(false); }
     else box.scrollTop = top;
   }
 
@@ -254,17 +255,13 @@
     for (const t of timed) { h0 = Math.min(h0, Math.floor(t.s)); h1 = Math.max(h1, Math.ceil(t.e)); }
     tlStartHour = h0;
 
-    // Side-by-side columns for overlapping events.
+    // Overlapping events are cascaded: each one is indented a step further
+    // than the events it overlaps, keeping most of the width for its title.
     timed.sort((a, b) => a.s - b.s || b.e - a.e);
-    let group = [], groupEnd = -1;
-    const flush = () => { const n = Math.max(...group.map(g => g.col)) + 1; group.forEach(g => g.cols = n); group = []; };
-    for (const t of timed) {
-      if (t.s >= groupEnd && group.length) flush();
-      const used = new Set(group.filter(g => g.e > t.s).map(g => g.col));
-      let c = 0; while (used.has(c)) c++;
-      t.col = c; group.push(t); groupEnd = Math.max(groupEnd, t.e);
-    }
-    if (group.length) flush();
+    timed.forEach((t, i) => {
+      const under = timed.slice(0, i).filter(o => o.e > t.s);
+      t.col = under.length ? Math.max(...under.map(o => o.col)) + 1 : 0;
+    });
 
     let html = "";
     if (allDay.length) {
@@ -279,13 +276,12 @@
     const nh = hoursOf(now);
     for (const t of timed) {
       const top = (t.s - h0) * HOUR_REM, ht = Math.max((t.e - t.s) * HOUR_REM - 0.2, 2.2);
-      const w = 100 / t.cols;
       const cls = ["blk"];
       if (t.end <= now) cls.push("past");
-      if (t.start <= now && t.end > now) cls.push("now");
+      if (t.start <= now && t.end > now) cls.push("live");
       if (ht < 3.6) cls.push("short");
       const time = `${timeShort(t.start)} – ${timeShort(t.end)}`;
-      html += `<div class="${cls.join(" ")}" style="top:${top}rem;height:${ht}rem;left:calc(${t.col * w}% );width:calc(${w}% - 0.3rem);--c:${t.ev.color || "#4f8cff"}">` +
+      html += `<div class="${cls.join(" ")}" style="top:${top}rem;height:${ht}rem;left:${Math.min(t.col, 4) * 2.6}rem;right:0;z-index:${t.col + 1};--c:${t.ev.color || "#4f8cff"}">` +
         `<div class="n">${escapeHtml(t.ev.title)}</div><div class="t">${time}${t.ev.location ? " · " + escapeHtml(t.ev.location) : ""}</div></div>`;
     }
     if (nh >= h0 && nh <= h1) html += `<div class="nowline" style="top:${(nh - h0) * HOUR_REM}rem"></div>`;
@@ -298,7 +294,15 @@
   function scrollToNow(smooth) {
     const box = $("agenda"), tl = box.querySelector(".timeline");
     if (!tl) return;
-    const nh = Math.max(hoursOf(new Date()) - 1, tlStartHour);
+    // Show from the start of whatever is on now (or an hour back), but keep
+    // the now-line on screen.
+    const now = new Date(), nowH = hoursOf(now);
+    let nh = nowH - 1;
+    for (const x of eventsOn(dayKey(now))) {
+      if (!x.ev.all_day && x.start <= now && x.end > now && dayKey(x.start) === dayKey(now)) nh = Math.min(nh, hoursOf(x.start));
+    }
+    const viewH = box.clientHeight / (HOUR_REM * remPx());
+    nh = Math.max(nh, nowH - viewH + 0.7, tlStartHour);
     const y = tl.offsetTop - box.offsetTop + (nh - tlStartHour) * HOUR_REM * remPx() - 8;
     box.scrollTo({ top: Math.max(0, y), behavior: smooth ? "smooth" : "auto" });
   }

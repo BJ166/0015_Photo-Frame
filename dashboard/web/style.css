@@ -197,6 +197,7 @@ html, body {
 }
 .blk {
   position: absolute; overflow: hidden;
+  box-shadow: 0 -0.15rem 0 var(--card);
   background: color-mix(in srgb, var(--c) 22%, var(--card));
   border-left: 0.4rem solid var(--c);
   border-radius: 0.6rem; padding: 0.3rem 0.6rem;
@@ -204,9 +205,9 @@ html, body {
 .blk .n { font-size: 1.5rem; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .blk .t { font-size: 1.15rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .blk.short { display: flex; gap: 0.6rem; align-items: center; padding-top: 0.1rem; padding-bottom: 0.1rem; }
-.blk.short .n { font-size: 1.3rem; flex: 0 1 auto; }
+.blk.short .n { font-size: 1.3rem; flex: 0 0 auto; max-width: 100%; }
 .blk.past { opacity: 0.45; }
-.blk.now { box-shadow: 0 0 0 0.15rem var(--c); }
+.blk.live { box-shadow: 0 0 0 0.15rem var(--c); }
 .nowline { position: absolute; left: -0.6rem; right: 0; height: 0.2rem; background: #ff5a5f; z-index: 2; }
 .nowline::before {
   content: ""; position: absolute; left: -0.4rem; top: -0.4rem;
