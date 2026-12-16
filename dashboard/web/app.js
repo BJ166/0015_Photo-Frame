@@ -63,7 +63,6 @@
     const k = dayKey(now);
     if (k !== tickClock.lastDay) {
       tickClock.lastDay = k;
-      renderMonth();
       renderAgenda();
     } else if (now.getSeconds() === 0) {
       renderAgenda(); // keep past/now highlighting current
@@ -171,85 +170,51 @@
       console.warn("events failed", e);
       eventsInfo = { error: String(e) };
     }
-    renderMonth();
     renderAgenda();
     renderStatus();
   }
 
-  /** Set of YYYY-MM-DD keys that have at least one event. */
-  function eventDays() {
-    const set = new Set();
+  /** Events that fall on day `k` (YYYY-MM-DD), sorted, all-day first. */
+  function eventsOn(k) {
+    const out = [];
     for (const ev of events) {
-      if (ev.all_day) {
-        for (let k = ev.start; k < ev.end; k = addDays(k, 1)) set.add(k);
-      } else {
-        set.add(dayKey(new Date(ev.start)));
-      }
+      const start = parseWhen(ev.start, ev.all_day);
+      const end = parseWhen(ev.end, ev.all_day);
+      const on = ev.all_day ? (ev.start <= k && ev.end > k) : dayKey(start) === k;
+      if (on) out.push({ ev, start, end });
     }
-    return set;
+    return out.sort((a, b) => (b.ev.all_day - a.ev.all_day) || (a.start - b.start));
   }
 
-  function renderMonth() {
-    const today = dayKey();
-    const [y, m] = today.split("-").map(Number);
-    const first = new Date(Date.UTC(y, m - 1, 1));
-    const monthName = first.toLocaleDateString("en-NZ", { month: "long", timeZone: "UTC" });
-    $("month-title").innerHTML = `${monthName} <span>${y}</span>`;
-
-    const startOffset = (first.getUTCDay() + 6) % 7; // weeks start on Monday
-    const has = eventDays();
-    let html = ["M", "T", "W", "T", "F", "S", "S"].map(w => `<div class="wd">${w}</div>`).join("");
-    const startKey = addDays(`${y}-${String(m).padStart(2, "0")}-01`, -startOffset);
-    const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    const cells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
-    for (let i = 0; i < cells; i++) {
-      const k = addDays(startKey, i);
-      const dnum = Number(k.slice(8));
-      const cls = ["d"];
-      if (Number(k.slice(5, 7)) !== m) cls.push("other");
-      if (i % 7 >= 5) cls.push("weekend");
-      if (k === today) cls.push("today");
-      if (has.has(k)) cls.push("has");
-      html += `<div class="${cls.join(" ")}">${dnum}</div>`;
-    }
-    $("month-grid").innerHTML = html;
+  function evHtml({ ev, start, end }, now, small) {
+    const cls = ["ev"];
+    if (small) cls.push("small");
+    if (!ev.all_day && end <= now) cls.push("past");
+    if (!ev.all_day && start <= now && end > now) cls.push("now");
+    let t = ev.all_day ? "All day" : timeShort(start);
+    if (!ev.all_day && !small && end > start) t += " – " + timeShort(end);
+    if (cls.includes("now")) t += " · now";
+    const loc = !small && ev.location ? `<div class="l">${escapeHtml(ev.location)}</div>` : "";
+    return `<div class="${cls.join(" ")}"><span class="bar" style="background:${ev.color || "#4f8cff"}"></span>` +
+      `<div><div class="t">${t}</div><div class="n">${escapeHtml(ev.title)}</div>${loc}</div></div>`;
   }
 
   function renderAgenda() {
     const now = new Date();
     const today = dayKey(now);
     const tomorrow = addDays(today, 1);
-    const groups = new Map();
+    const todays = eventsOn(today);
+    const left = todays.filter(x => x.ev.all_day || x.end > now).length;
 
-    for (const ev of events) {
-      const start = parseWhen(ev.start, ev.all_day);
-      const end = parseWhen(ev.end, ev.all_day);
-      if (!ev.all_day && end < now && dayKey(end) !== today) continue;
-      let k = ev.all_day ? ev.start : dayKey(start);
-      if (ev.all_day && ev.start < today && ev.end > today) k = today; // multi-day, ongoing
-      if (k < today) continue;
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push({ ev, start, end });
-    }
+    $("today-title").innerHTML = `Today <span>${todays.length ? left + " to go" : ""}</span>`;
 
-    const keys = [...groups.keys()].sort().slice(0, 7);
-    if (!keys.length) {
-      $("agenda").innerHTML = `<div class="empty">Nothing coming up</div>`;
-      return;
-    }
-    let html = "";
-    for (const k of keys) {
-      const label = k === today ? "Today" : k === tomorrow ? "Tomorrow" :
-        new Date(k + "T12:00:00").toLocaleDateString("en-NZ", { weekday: "long", day: "numeric", month: "short" });
-      html += `<div class="day-h">${label}</div>`;
-      for (const { ev, start, end } of groups.get(k)) {
-        const cls = ["ev"];
-        if (!ev.all_day && end < now) cls.push("past");
-        if (!ev.all_day && start <= now && end > now) cls.push("now");
-        const t = ev.all_day ? "All day" : timeShort(start);
-        html += `<div class="${cls.join(" ")}"><span class="bar" style="background:${ev.color || "#4f8cff"}"></span>` +
-          `<span class="t">${t}</span><span class="n">${escapeHtml(ev.title)}</span></div>`;
-      }
+    let html = todays.length
+      ? todays.map(x => evHtml(x, now, false)).join("")
+      : `<div class="empty">Nothing on today</div>`;
+
+    const tmr = eventsOn(tomorrow);
+    if (tmr.length) {
+      html += `<div class="day-h">Tomorrow</div>` + tmr.slice(0, 4).map(x => evHtml(x, now, true)).join("");
     }
     $("agenda").innerHTML = html;
   }
