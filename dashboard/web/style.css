@@ -151,6 +151,7 @@ html, body {
   overscroll-behavior: contain;
   touch-action: pan-y;
   scrollbar-width: none;
+  scroll-behavior: auto;
   min-height: 0;
   mask-image: linear-gradient(to bottom, #000 88%, transparent);
 }

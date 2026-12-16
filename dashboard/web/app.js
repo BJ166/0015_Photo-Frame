@@ -233,6 +233,39 @@
     agendaIdle = setTimeout(() => $("agenda").scrollTo({ top: 0, behavior: "smooth" }), 60000);
   }, { passive: true });
 
+  // Drag-to-scroll. The Pi's touch screen sends touches as mouse events
+  // (labwc mouse emulation), which don't scroll natively, so handle the
+  // drag ourselves for mouse and pen; real touch keeps native scrolling.
+  (() => {
+    const box = $("agenda");
+    let startY = 0, startTop = 0, dragging = false, lastY = 0, lastT = 0, v = 0, raf = 0;
+    box.addEventListener("pointerdown", e => {
+      if (e.pointerType === "touch") return;
+      cancelAnimationFrame(raf);
+      dragging = true; startY = lastY = e.clientY; startTop = box.scrollTop; lastT = performance.now(); v = 0;
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const now = performance.now();
+      v = (lastY - e.clientY) / Math.max(1, now - lastT);
+      lastY = e.clientY; lastT = now;
+      box.scrollTop = startTop + (startY - e.clientY);
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      const glide = () => {            // a little momentum after letting go
+        if (Math.abs(v) < 0.02) return;
+        box.scrollTop += v * 16; v *= 0.95;
+        raf = requestAnimationFrame(glide);
+      };
+      glide();
+    };
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+  })();
+
   const escapeHtml = s => String(s).replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
