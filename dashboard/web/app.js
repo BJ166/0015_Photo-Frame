@@ -58,6 +58,7 @@
       `<b>${fmt({ weekday: "long" }, now)}</b>${fmt({ day: "numeric", month: "long" }, now)}`;
 
     applyNight(now);
+    applyTheme(now);
 
     // Redraw date-based parts when the day changes.
     const k = dayKey(now);
@@ -67,6 +68,15 @@
     } else if (now.getSeconds() === 0) {
       renderAgenda(); // keep past/now highlighting current
     }
+  }
+
+  // ---------- colour themes ----------
+  const THEMES = ["midnight", "ocean", "forest", "sunset", "plum"];
+  function applyTheme(now) {
+    const hrs = cfg.theme_hours || 5;
+    const slot = Math.floor(now.getTime() / (hrs * 3600000));
+    const name = params.get("theme") || THEMES[slot % THEMES.length];
+    if (document.body.dataset.theme !== name) document.body.dataset.theme = name;
   }
 
   // ---------- night dimming ----------

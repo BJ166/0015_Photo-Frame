@@ -201,6 +201,7 @@ def make_handler(cfg: dict, cache: CalendarCache):
         "weather_refresh_minutes": cfg.get("weather_refresh_minutes", 15),
         "calendar_refresh_minutes": cfg["calendar_refresh_minutes"],
         "night": cfg.get("night", {}),
+        "theme_hours": cfg.get("theme_hours", 5),
         "photos": {k: v for k, v in cfg["photos"].items() if k != "folder"},
     }
     photo_dir = Path(cfg["photos"]["folder"]).expanduser()

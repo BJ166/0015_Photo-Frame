@@ -13,6 +13,7 @@
   "weather_refresh_minutes": 15,
   "calendar_refresh_minutes": 10,
   "days_ahead": 14,
+  "theme_hours": 5,
   "night": {
     "start": "22:00",
     "end": "06:30"

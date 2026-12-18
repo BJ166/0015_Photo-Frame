@@ -16,6 +16,13 @@
   --today: #4f8cff;
 }
 
+/* Colour themes, rotated automatically (see theme_hours in config). */
+body[data-theme="ocean"]  { --bg: #071a24; --card: #0e2a38; --card-2: #143746; --line: #1d4354; --text: #e6f4f8; --muted: #86a9b8; --accent: #3fc1e0; --today: #3fc1e0; }
+body[data-theme="forest"] { --bg: #0c1610; --card: #15241a; --card-2: #1c3022; --line: #26402d; --text: #e8f3ea; --muted: #8fab95; --accent: #5fd38a; --today: #5fd38a; }
+body[data-theme="sunset"] { --bg: #1a0f14; --card: #2a1820; --card-2: #36202a; --line: #472a36; --text: #f8ebee; --muted: #b8949f; --accent: #ff8a5c; --today: #ff8a5c; }
+body[data-theme="plum"]   { --bg: #120e1c; --card: #1e182d; --card-2: #282039; --line: #352b4a; --text: #efeaf8; --muted: #a59ab8; --accent: #b28cff; --today: #b28cff; }
+body { transition: background-color 2s, color 2s; }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
