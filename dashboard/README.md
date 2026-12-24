@@ -65,3 +65,9 @@ Every 5 minutes the screen shows 5 random photos for 10 seconds each, then
 returns to the dashboard (tap to return early). Photos are read from
 `~/desk-dashboard/photos` on the Pi; change the timings under `photos` in
 `config.json`. Add `?slideshow` to the address to test it straight away.
+
+## Getting to the desktop with touch only
+
+Hold your finger on the clock for 5 seconds. The full-screen dashboard
+closes and the desktop appears (for example to change Wi-Fi from the
+network icon). Restart the Pi to bring the dashboard back.

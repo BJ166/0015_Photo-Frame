@@ -19,6 +19,7 @@ import datetime as dt
 import json
 import logging
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -246,6 +247,16 @@ def make_handler(cfg: dict, cache: CalendarCache):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
+
+        def do_POST(self):
+            path = self.path.split("?", 1)[0]
+            if path == "/api/exit-kiosk":
+                # Close the full-screen browser so the desktop (Wi-Fi menu etc.)
+                # can be reached by touch. It comes back on the next reboot.
+                self._json({"ok": True})
+                subprocess.Popen(["sh", "-c", "sleep 1; pkill -f -- '--kiosk'"])
+                return
+            self.send_error(404)
 
         def end_headers(self):
             if not self.path.startswith("/api/"):

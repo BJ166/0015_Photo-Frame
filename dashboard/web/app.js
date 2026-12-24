@@ -70,6 +70,24 @@
     }
   }
 
+  // ---------- hidden exit ----------
+  // Hold the clock for 5 seconds to close the full-screen dashboard and get
+  // to the desktop (e.g. to fix Wi-Fi with touch only). Reboot to return.
+  (() => {
+    const el = document.querySelector(".clock");
+    let t = null;
+    const cancel = () => { clearTimeout(t); el.style.opacity = ""; };
+    el.addEventListener("pointerdown", () => {
+      el.style.opacity = "0.6";
+      t = setTimeout(() => {
+        el.style.opacity = "";
+        $("time").textContent = "Closing…";
+        fetch("api/exit-kiosk", { method: "POST" }).catch(() => {});
+      }, 5000);
+    });
+    for (const ev of ["pointerup", "pointerleave", "pointercancel"]) el.addEventListener(ev, cancel);
+  })();
+
   // ---------- colour themes ----------
   const THEMES = ["midnight", "ocean", "forest", "sunset", "plum"];
   function applyTheme(now) {
